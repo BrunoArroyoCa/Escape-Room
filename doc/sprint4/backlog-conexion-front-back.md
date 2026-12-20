@@ -29,11 +29,11 @@ Leyenda de prioridad:
 - [ ] **P1 · Campos que faltan para la forma exacta del front:**
   - `historialDePartidas`: añadir `id_reservations` y `time_limit` al `select`;
   - `partidasEnCurso`: añadir `id_user`, `email` y `status` al `select`.
-- [ ] **P1 · IDs mal formados devuelven 500 en vez de 404.** Postgres rechaza un id que no es UUID antes de buscar (p. ej. `/admin/games/no-existe`).
+- [x] **P1 · IDs mal formados devuelven 500 en vez de 404.** Postgres rechaza un id que no es UUID antes de buscar (p. ej. `/admin/games/no-existe`).
   - Validar el formato UUID en las rutas con `:id` y responder 404.
 - [ ] **P2 · Zona horaria del dashboard.** `obtenerDashboard` calcula "hoy" con `setHours`, en la hora del servidor. Si el servidor no está en la hora de España, el día no coincidirá con el del front.
   - Opción: que el front mande `from`/`to` también al dashboard, como ya hace con la agenda.
-- [ ] **P2 · `countReservationNow` ya no se usa** (el dashboard usa `listarReservas`). Borrarla.
+- [x] **P2 · `countReservationNow` ya no se usa** (el dashboard usa `listarReservas`). Borrarla.
 
 ## 4. Autenticación
 

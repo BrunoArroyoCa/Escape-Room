@@ -98,40 +98,6 @@ export async function getAvgScoreGLOBAL() {
   return result;
 }
 
-//Listar las reservas
-// Aqui necesito la lista de todas las reservas que
-// hay de un dia.
-//
-export async function countReservationNow(fechaHoy: Date) {
-  const startOfDay = new Date(fechaHoy);
-  startOfDay.setHours(0, 0, 0, 0);
-
-  const startNextDay = new Date(startOfDay);
-  startNextDay.setDate(startNextDay.getDate() + 1);
-  const result = await db
-    .select({
-      id_reserv: reservations.id_reservations,
-      id_map: mapTable.id_map,
-      nameMap: mapTable.name,
-      nameUser: user.name,
-      reservedAt: reservations.reserve_at,
-      status: reservations.status,
-      team: reservations.team,
-    })
-    .from(reservations)
-    .innerJoin(user, eq(reservations.id_user, user.id))
-    .innerJoin(mapTable, eq(reservations.id_map, mapTable.id_map))
-    .where(
-      and(
-        gte(reservations.reserve_at, startOfDay),
-        lt(reservations.reserve_at, startNextDay),
-        ne(reservations.status, RESERVAS.cancelled),
-      ),
-    );
-
-  return result;
-}
-
 //DUDA AQUI TODO ---COMPLETADA ?
 export async function partidaPorID(id: string) {
   const result = await db

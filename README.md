@@ -1,5 +1,53 @@
+# Escape Room
 
+Aplicación para gestionar un escape room: salas, puzzles, reservas y partidas.
 
+- `back/`: API con Express, Drizzle y PostgreSQL
+- `front/`: panel de empresa con React y Vite
+- `doc/`: requisitos, prototipo y backlog de cada sprint
+
+## Requisitos
+
+- [Docker](https://www.docker.com/)
+- [Bun](https://bun.sh/)
+- [Node.js](https://nodejs.org/)
+
+## Puesta en marcha
+
+### 1. Base de datos
+
+Desde la raíz del proyecto:
+
+```bash
+docker compose up -d
+```
+
+### 2. Back
+
+Copia `back/.env_example` como `back/.env` y rellena `DATABASE_URL` con los datos de `docker-compose.yaml`. Después:
+
+```bash
+cd back
+bun install
+bunx drizzle-kit migrate
+bun index.ts
+```
+
+La API queda en http://localhost:3000.
+
+### 3. Front
+
+En otra terminal:
+
+```bash
+cd front
+npm install
+npm run dev
+```
+
+El panel queda en http://localhost:5173. De momento usa datos de ejemplo.
+
+## Documentación
 
 LINK TO THE DOC: https://docs.google.com/document/d/1jOvV4hVGEe3tvYpwH35vOwxbXAuVx9x5WGJuT-lyAVE/edit?usp=sharing
 

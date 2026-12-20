@@ -43,6 +43,17 @@ const enviar = (res: Response, data: unknown) =>
     ? res.status(404).json({ error: "No encontrado" })
     : res.json(data);
 
+const UUID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+app.param("id", (req, res, next, id) => {
+  if (!UUID.test(id)) {
+    res.status(404).json({ error: "No encontrado" });
+    return;
+  }
+  next();
+});
+
 app.get("/", (req: Request, res: Response) => {
   res.send("Hello World!");
 });

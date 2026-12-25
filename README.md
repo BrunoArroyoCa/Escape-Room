@@ -4,7 +4,16 @@ Aplicación para gestionar un escape room: salas, puzzles, reservas y partidas.
 
 - `back/`: API con Express, Drizzle y PostgreSQL
 - `front/`: panel de empresa con React y Vite
-- `doc/`: requisitos, prototipo y backlog de cada sprint
+- `escape-room/`: app del jugador (React y Three.js), con las salas en 3D
+- `doc/`: documento final, requisitos, prototipo y backlog de cada sprint
+
+## Estructura del repositorio
+
+El enunciado propone organizar el repositorio en `doc/`, `src/` y `lib/`. Mantenemos `doc/`, pero el código no está en un único `src/` porque el proyecto son tres programas que se instalan y se arrancan por separado:
+
+- **Un `src/` por programa.** `back/`, `front/` y `escape-room/` tienen cada uno su propio `src/` con su código. Juntarlos en una sola carpeta mezclaría archivos que no se compilan ni se ejecutan juntos, y la app del jugador acabaría llevando código del panel de empresa.
+- **Sin `lib/`.** Las dependencias no se guardan en el repositorio: cada programa las declara en su `package.json` y se descargan con `bun install` o `npm install` (quedan en `node_modules/`, que Git ignora). Así el repositorio no pesa y todos usamos las mismas versiones.
+- **La base de datos** se define en `back/src/db/schema.ts`, y el SQL que crea las tablas está en `back/drizzle/`.
 
 ## Requisitos
 

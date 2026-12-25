@@ -1,11 +1,12 @@
 import { Accordion } from '@base-ui/react/accordion';
 import { useState } from 'react';
-import { createMap, deleteMap, mapUsage, updateMap, updatePuzzle } from '../../services/adminService';
+import { createMap, deleteMap, updateMap, updatePuzzle } from '../../services/adminService';
 import type { MapWithPuzzles, Puzzle } from '../../types/models';
 import { Button } from '../ui/Button';
 import { NumberInput, SwitchField, TextField } from '../ui/Fields';
 import { Icon } from '../ui/Icon';
 import { useToast } from '../ui/useToast';
+import { errorText } from '../../utils/format';
 import styles from './Editors.module.css';
 
 interface RoomEditorProps {
@@ -20,7 +21,7 @@ const blankRoom: MapWithPuzzles = {
   name: '',
   difficulty: 3,
   time_limit: 60,
-  max_score: 1000,
+  max_score: 100,
   is_active: true,
   puzzles: [1, 2, 3, 4].map((i) => ({
     id_puzzles: '',
@@ -59,7 +60,7 @@ export function RoomEditor({ room: existing, onDone }: RoomEditorProps) {
   const mapChanged = (Object.keys(map) as (keyof typeof map)[]).some((k) => map[k] !== room[k]);
   const invalid = !map.name.trim() || puzzles.some((p) => !p.title.trim() || !p.solution.trim());
   const dirty = isNew || mapChanged || changedPuzzles.length > 0;
-  const usage = isNew ? { games: 0, reservations: 0 } : mapUsage(room.id_map);
+  const usage = room.usage ?? { games: 0, reservations: 0 };
   const deletable = usage.games === 0 && usage.reservations === 0;
 
   const setPuzzle = (index: number, changes: Partial<Puzzle>) =>
@@ -67,39 +68,48 @@ export function RoomEditor({ room: existing, onDone }: RoomEditorProps) {
 
   async function save() {
     setSaving(true);
-    if (isNew) {
-      await createMap({
-        ...map,
-        puzzles: puzzles.map((p) => ({
+    try {
+      if (isNew) {
+        await createMap({
+          ...map,
+          puzzles: puzzles.map((p) => ({
+            title: p.title,
+            message: p.message,
+            solution: p.solution,
+            hint: p.hint?.trim() ? p.hint : null,
+          })),
+        });
+        toast.add({ title: 'Sala creada', description: `${map.name} ya aparece en la planta y en la agenda` });
+        onDone();
+        return;
+      }
+      if (mapChanged) await updateMap(room.id_map, map);
+      for (const p of changedPuzzles) {
+        await updatePuzzle(room.id_map, p.index1_4, {
           title: p.title,
           message: p.message,
           solution: p.solution,
           hint: p.hint?.trim() ? p.hint : null,
-        })),
-      });
-      setSaving(false);
-      toast.add({ title: 'Sala creada', description: `${map.name} ya aparece en la planta y en la agenda` });
+        });
+      }
+      toast.add({ title: 'Sala guardada', description: `${map.name} · cambios guardados` });
       onDone();
-      return;
+    } catch (e) {
+      toast.add({ title: 'No se ha guardado la sala', description: errorText(e) });
+    } finally {
+      setSaving(false);
     }
-    if (mapChanged) await updateMap(room.id_map, map);
-    for (const p of changedPuzzles) {
-      await updatePuzzle(room.id_map, p.index1_4, {
-        title: p.title,
-        message: p.message,
-        solution: p.solution,
-        hint: p.hint?.trim() ? p.hint : null,
-      });
-    }
-    setSaving(false);
-    toast.add({ title: 'Sala guardada', description: `${map.name} · cambios aplicados a los datos de ejemplo` });
-    onDone();
   }
 
   async function remove() {
-    await deleteMap(room.id_map);
-    toast.add({ title: 'Sala eliminada', description: room.name });
-    onDone();
+    try {
+      await deleteMap(room.id_map);
+      toast.add({ title: 'Sala eliminada', description: room.name });
+      onDone();
+    } catch (e) {
+      setConfirmDelete(false);
+      toast.add({ title: 'No se ha eliminado la sala', description: errorText(e) });
+    }
   }
 
   return (

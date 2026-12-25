@@ -7,6 +7,7 @@ import { FloorPlan } from '../../components/plan/FloorPlan';
 import { SheetHost, type SheetTarget } from '../../components/sheets/SheetHost';
 import { useQuery } from '../../hooks/useQuery';
 import { getDashboard, getGames, getLiveGames, getMaps, getReservations } from '../../services/adminService';
+import type { User } from '../../types/models';
 import { addDays, fromDateKey, startOfDay, toDateKey } from '../../utils/dates';
 import styles from './AdminDashboardScreen.module.css';
 
@@ -37,7 +38,7 @@ function historyRange(f: HistoryFilters): { from?: string; to?: string } {
  * Panel único de empresa: cifras, salas en directo, agenda e historial.
  * Todo se crea, edita o consulta en una hoja lateral al pulsarlo.
  */
-export function AdminDashboardScreen() {
+export function AdminDashboardScreen({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const dashboard = useQuery(getDashboard, [], 15000);
   const maps = useQuery(getMaps, []);
   const live = useQuery(getLiveGames, [], LIVE_POLL_MS);
@@ -97,7 +98,7 @@ export function AdminDashboardScreen() {
 
   return (
     <div className={styles.screen}>
-      <TitleBlock maps={mapList} />
+      <TitleBlock maps={mapList} user={user} onSignOut={onSignOut} />
       <main className={styles.sheet}>
         <FiguresBand data={dashboard.data} onShow={showProof} />
 

@@ -1,0 +1,115 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "4f3f9db5-0258-4741-b0fa-7c8ab36571d5",
+  "prevIds": [
+    "e53e3195-c173-4c7b-8dfd-3982c17bd4a8"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "game_table",
+        "solved"
+      ],
+      "writes": [
+        "s|col|public.game_table.solved",
+        "n|col|public.game_table.solved",
+        "e|col|public.game_table.solved"
+      ],
+      "reads": [
+        "n|tbl|public.game_table",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "puzzles_table",
+        "digit"
+      ],
+      "writes": [
+        "s|col|public.puzzles_table.digit",
+        "n|col|public.puzzles_table.digit",
+        "e|col|public.puzzles_table.digit"
+      ],
+      "reads": [
+        "n|tbl|public.puzzles_table",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "puzzles_table",
+        "digit_label"
+      ],
+      "writes": [
+        "s|col|public.puzzles_table.digit_label",
+        "n|col|public.puzzles_table.digit_label",
+        "e|col|public.puzzles_table.digit_label"
+      ],
+      "reads": [
+        "n|tbl|public.puzzles_table",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_table",
+        "name": "solved",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 1,
+        "default": "'{}'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "puzzles_table",
+        "name": "digit",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "puzzles_table",
+        "name": "digit_label",
+        "type": "varchar(255)",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+.screen {
+  min-height: 100dvh;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: var(--space-6) clamp(16px, 2.5vw, 32px) var(--space-7);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  outline: none;
+}
+
+.mine {
+  align-self: flex-start;
+  margin-top: var(--space-1);
+  font-weight: 500;
+}
+
+.lead {
+  font-size: 15px;
+  color: var(--graphite);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.status {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--graphite);
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border: var(--hair);
+  background: var(--sheet);
+  font-size: 15px;
+}
+
+.alert {
+  border-color: var(--markup);
+
+  & p {
+    color: var(--markup);
+  }
+}
+
+.plan {
+  min-width: 0;
+}
+
+/* La sala entera es el botón: un recinto que se escoge */
+.room {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+
+  /* Dentro de la sala, un marco que aparece al pasar y se queda al escogerla */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: var(--space-2);
+    border: 1px solid transparent;
+    pointer-events: none;
+    transition: border-color 140ms ease;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled)::after {
+      border-color: var(--ink);
+    }
+  }
+
+  &[aria-pressed='true'] {
+    background: color-mix(in oklab, var(--zone) 14%, var(--sheet));
+
+    &::after {
+      border: 2px solid var(--zone);
+    }
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--graphite);
+  }
+
+  &:focus-visible {
+    outline-offset: -6px;
+  }
+}
+
+/* Estado de la sala ahora mismo */
+.now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--graphite);
+
+  /* Libre: cuadro relleno del color de la sala; ocupada: cuadro tramado */
+  &::before {
+    content: '';
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border: var(--hair);
+    background: repeating-linear-gradient(45deg, var(--graphite) 0 1px, transparent 1px 4px);
+  }
+
+  &[data-state='free'],
+  &[data-state='mine'] {
+    color: var(--ink);
+
+    &::before {
+      background: var(--zone);
+    }
+  }
+
+  &[data-state='closed']::before {
+    display: none;
+  }
+}
+
+.pick {
+  display: flex;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: var(--hair-soft);
+}
+
+.pickLabel {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  [aria-pressed='true'] & {
+    color: var(--zone);
+  }
+}
+
+.planFoot {
+  padding-top: var(--space-3);
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+/* Aviso de partida en curso */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--hair);
+  background: var(--sheet);
+  font-size: 15px;
+}
+
+/* Sala escogida: una línea reglada bajo la planta */
+.summary {
+  border: var(--hair);
+  background: var(--sheet);
+}
+
+.summaryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+
+  & .summaryText {
+    padding: 0;
+  }
+}
+
+.summaryText {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) var(--space-4);
+
+  & strong {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 20px;
+  }
+}
+
+.swatch {
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  background: var(--zone);
+}
+
+.summaryNote {
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+.summaryEmpty {
+  padding: var(--space-3) var(--space-4);
+  font-size: 14px;
+  color: var(--graphite);
+}

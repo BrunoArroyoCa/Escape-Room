@@ -1,0 +1,578 @@
+/*
+ * La sala 3D ocupa todo lo que queda bajo el cajetín. Encima, las piezas de
+ * papel del sistema (placa de la partida, ficha de la pregunta, barra de
+ * objetos): hojas con raya fina y esquinas rectas sobre el mundo oscuro.
+ */
+.room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: #05070a;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+}
+
+.noGl {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  max-width: 26rem;
+  padding: var(--space-4);
+  border: var(--hair);
+  background: var(--sheet);
+}
+
+/* Piezas de papel */
+.plate,
+.sheet,
+.dock,
+.veilCard {
+  border: var(--hair);
+  background: var(--sheet);
+}
+
+/* ───── Placa de la partida ───── */
+
+.plate {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  width: 16.5rem;
+  padding: var(--space-4);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.team {
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+.clock {
+  margin-top: var(--space-2);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 64px;
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+
+  &[data-urgent] {
+    color: var(--markup);
+    box-shadow:
+      0 0 0 4px var(--sheet),
+      0 0 0 6px var(--markup);
+  }
+
+  &[data-paused] {
+    color: var(--graphite);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--zone) 38%, transparent) 0 1px,
+      transparent 1px 6px
+    );
+  }
+}
+
+.clockNote {
+  font-size: 14px;
+  color: var(--graphite);
+
+  [data-urgent] + & {
+    color: var(--markup);
+    font-weight: 600;
+  }
+
+  [data-paused] + & {
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+
+/* Código de salida: 4 casillas que se rellenan con los dígitos conseguidos */
+.code {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+}
+
+.codeLabel {
+  font-size: 13px;
+  color: var(--graphite);
+}
+
+.codeCells {
+  display: flex;
+  align-self: flex-start;
+  border: var(--hair);
+}
+
+.codeCell {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 28px;
+  /* Hueco por rellenar: la trama de la zona, como lo pendiente del plano */
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--zone) 22%, transparent) 0 1px,
+    transparent 1px 6px
+  );
+
+  & + & {
+    border-left: var(--hair);
+  }
+
+  &[data-found] {
+    background: var(--zone);
+    color: var(--sheet);
+    animation: cell-in 0.4s var(--ease-out);
+  }
+}
+
+@keyframes cell-in {
+  from {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ───── Ficha de la pregunta ───── */
+
+.sheet {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: min(24rem, calc(100% - 2 * var(--space-4)));
+  max-height: calc(100% - 8.5rem);
+  overflow-y: auto;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-top: 6px solid var(--zone);
+  animation: sheet-in 0.32s var(--ease-out);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+.sheetHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: stretch;
+}
+
+.sheetNum {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+.close {
+  margin-right: calc(-1 * var(--space-2));
+}
+
+.sheetTitle {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  outline: none;
+}
+
+.question {
+  font-size: 18px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.howTo {
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+/* Lo que hay puesto en el objeto: se lee como una cota del plano */
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-self: stretch;
+  padding: var(--space-2) var(--space-3);
+  border: var(--hair-soft);
+  border-left: 3px solid var(--ink);
+}
+
+.answerLabel {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--graphite);
+}
+
+.answerValue {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.wrong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--markup);
+}
+
+/* Resuelta: el dígito grande sobre el color de la zona */
+.solvedBox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: stretch;
+  padding: var(--space-3);
+  border: var(--hair);
+  font-size: 15px;
+  animation: sheet-in 0.32s var(--ease-out);
+}
+
+.solvedDigit {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 56px;
+  height: 64px;
+  border: var(--hair);
+  background: var(--zone);
+  color: var(--sheet);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 44px;
+}
+
+.hintButton {
+  margin-left: calc(-1 * var(--space-2));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* La pista: recuadro con la trama de la zona, como lo "por resolver" del plano */
+.hint {
+  align-self: stretch;
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: var(--hair);
+  border-left: 6px solid var(--zone);
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--zone) 16%, transparent) 0 1px,
+    transparent 1px 7px
+  );
+  font-size: 16px;
+  animation: sheet-in 0.32s var(--ease-out);
+}
+
+.hintLabel {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.error {
+  font-size: 14px;
+  color: var(--markup);
+}
+
+/* ───── Barra de objetos ───── */
+
+.dock {
+  position: absolute;
+  bottom: var(--space-4);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-4));
+  padding: var(--space-2) var(--space-3) var(--space-3);
+}
+
+.dockNote {
+  font-size: 13px;
+  color: var(--graphite);
+  text-align: center;
+}
+
+.retry {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.objects {
+  display: flex;
+  border: var(--hair);
+}
+
+.objects li + li {
+  border-left: var(--hair);
+}
+
+.object {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-4) 0 var(--space-2);
+  border: 0;
+  background: var(--sheet);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 16px;
+  white-space: nowrap;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease-out);
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -4px;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background: color-mix(in oklab, var(--zone) 12%, var(--sheet));
+    }
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--sheet);
+  }
+
+  &:disabled {
+    color: var(--graphite);
+    cursor: default;
+  }
+}
+
+/* Objeto resuelto: su número pasa a tinta */
+.object[data-solved] .objectNum {
+  background: var(--ink);
+}
+
+.object[data-solved][aria-pressed='true'] .objectNum {
+  background: var(--zone);
+}
+
+.objectNum {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 24px;
+  border: var(--hair);
+  background: var(--zone);
+  color: var(--sheet);
+
+  [aria-pressed='true'] & {
+    border-color: var(--sheet);
+  }
+}
+
+.overview {
+  position: absolute;
+  right: var(--space-3);
+  top: var(--space-1);
+  height: 26px;
+  font-size: 13px;
+}
+
+/* ───── Pausa y fin del tiempo ───── */
+
+.veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgb(5 7 10 / 0.55);
+  animation: veil-in 0.3s var(--ease-out);
+}
+
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.veilCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  max-width: 26rem;
+  padding: var(--space-5);
+  font-size: 16px;
+}
+
+.winLabel {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--zone);
+}
+
+.veilTitle {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 36px;
+  line-height: 1;
+}
+
+/* ───── Pantallas estrechas: placa compacta y ficha sobre la barra ───── */
+
+@media (max-width: 760px) {
+  .plate {
+    top: var(--space-2);
+    left: var(--space-2);
+    width: auto;
+    max-width: calc(100% - 2 * var(--space-2));
+    padding: var(--space-3);
+  }
+
+  .clock {
+    font-size: 44px;
+  }
+
+  .team {
+    display: none;
+  }
+
+  .codeCell {
+    width: 32px;
+    height: 34px;
+    font-size: 22px;
+  }
+
+  /* La ficha ocupa el sitio de la barra (se cierra con "Cerrar" o Escape) */
+  .sheet {
+    top: auto;
+    right: var(--space-2);
+    bottom: var(--space-2);
+    left: var(--space-2);
+    width: auto;
+    max-height: 48%;
+  }
+
+  .room[data-open] .dock {
+    display: none;
+  }
+
+  .dock {
+    left: var(--space-2);
+    right: var(--space-2);
+    bottom: var(--space-2);
+    translate: none;
+    max-width: none;
+  }
+
+  .objects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-self: stretch;
+  }
+
+  .objects li + li {
+    border-left: 0;
+  }
+
+  .objects li:nth-child(even) {
+    border-left: var(--hair);
+  }
+
+  .objects li:nth-child(n + 3) {
+    border-top: var(--hair);
+  }
+
+  /* La salida ocupa la fila entera */
+  .objects li:nth-child(5) {
+    grid-column: span 2;
+  }
+
+  .object {
+    width: 100%;
+  }
+
+  .overview {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  .hint,
+  .veil,
+  .solvedBox,
+  .codeCell[data-found] {
+    animation: none;
+  }
+}

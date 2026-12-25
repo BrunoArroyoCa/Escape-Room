@@ -28,14 +28,14 @@ The game client (Unity, 2D point-and-click) and the panel share one backend, so 
 ## Capabilities and Constraints
 - Stack: Bun + Express + Drizzle + PostgreSQL backend (`back/`), React 19 + Vite + TypeScript front (`front/`), Base UI for components, Motion for animation.
 - Admin API (planned): `/admin/dashboard`, `/admin/games` (status/map/date filters, detail, live), `/admin/maps` (CRUD + puzzles), `/admin/reservations` (filters, reorganise, cancel), optional `/admin/users`.
-- The backend is not ready: the front uses example data in `front/src/modelsExample/` and must not call any API yet. Front work must not modify `back/`.
+- The front talks to the back API (`back/index.ts`, `/admin/*`) and logs in through Better Auth; only accounts with role `admin` can enter the panel.
 - The user wants **fewer screens**: dashboard and games features live together in one dashboard, and items are edited by clicking them in place rather than navigating away.
 
 ## Brand Commitments
 Name in use: "Escape Room". Interface language: Spanish. The earlier `doc/prototype` look is explicitly **not** binding.
 
 ## Evidence on Hand
-No real business data yet; all figures in the panel are example data and must be presented as such. No logo or brand assets exist.
+Data comes from the Postgres database; in development it is filled with `bun run seed` (back/). No logo or brand assets exist.
 
 ## Product Principles
 1. One place: the state of the venue is readable on a single screen; detail and editing open in context.

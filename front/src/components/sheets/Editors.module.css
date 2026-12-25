@@ -211,7 +211,9 @@
 .scoreState {
   font-weight: 600;
 
-  &[data-status='abandoned'] {
+  &[data-status='abandoned'],
+  &[data-status='timeout'],
+  &[data-status='interrupted'] {
     color: var(--markup);
   }
 }

@@ -1,0 +1,85 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: var(--space-6) var(--space-4) var(--space-7);
+}
+
+/* Un cajetín de plano: cabecera con el título y el formulario debajo */
+.card {
+  width: 100%;
+  max-width: 26rem;
+  border: var(--hair);
+  background: var(--sheet);
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--hair);
+}
+
+.title {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.1;
+  outline: none;
+}
+
+.lead {
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.formError {
+  font-size: 14px;
+  color: var(--markup);
+
+  &:empty {
+    display: none;
+  }
+}
+
+.submit {
+  width: 100%;
+  margin-top: var(--space-1);
+}
+
+.back {
+  display: block;
+  padding: var(--space-3) var(--space-5);
+  border-top: var(--hair-soft);
+  font-size: 14px;
+  color: var(--graphite);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}

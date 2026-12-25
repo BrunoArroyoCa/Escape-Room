@@ -1,0 +1,108 @@
+/* Muros exteriores macizados; tabiques interiores entre salas (igual que el panel) */
+.walls {
+  display: grid;
+  grid-template-columns: repeat(var(--rooms, 3), minmax(0, 1fr));
+  border: var(--wall) solid var(--ink);
+  background: var(--sheet);
+
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.room {
+  --zone: var(--ink);
+  container-type: inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  background: color-mix(in oklab, var(--zone) 6%, var(--sheet));
+
+  /* Tabiques interiores: doble línea; el macizado queda solo en los muros exteriores */
+  & + & {
+    border-left: 4px double var(--ink);
+
+    @media (max-width: 760px) {
+      border-left: 0;
+      border-top: 4px double var(--ink);
+    }
+  }
+
+  &[data-closed] {
+    background:
+      repeating-linear-gradient(45deg, var(--rule) 0 1px, transparent 1px 9px),
+      var(--sheet);
+  }
+}
+
+.name {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--space-2);
+  /* Reserva dos líneas para que todas las salas compartan la misma rejilla */
+  min-height: calc(2 * 1.1em);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.1;
+  text-wrap: balance;
+
+  @media (max-width: 760px) {
+    min-height: 0;
+  }
+}
+
+/* Número de recinto, como en los planos: recuadro con el código */
+.tag {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  min-width: 28px;
+  height: 24px;
+  padding: 0 4px;
+  border: var(--hair);
+  background: var(--zone);
+  color: var(--sheet);
+  font-size: 15px;
+  line-height: 1;
+}
+
+[data-closed] .tag {
+  background: var(--sheet);
+  color: var(--graphite);
+}
+
+/* Puerta: hueco en el muro inferior con su abatimiento */
+.door {
+  position: absolute;
+  bottom: calc(-1 * var(--wall));
+  left: 58%;
+  width: 48px;
+  height: 30px;
+  overflow: visible;
+  pointer-events: none;
+
+  @media (max-width: 760px) {
+    display: none;
+  }
+}
+
+.doorGap {
+  fill: var(--ground);
+}
+
+.doorLeaf {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.doorSwing {
+  fill: none;
+  stroke: var(--graphite);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}

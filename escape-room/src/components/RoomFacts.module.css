@@ -1,0 +1,64 @@
+.facts {
+  /* El contenedor es la sala (planStyles.room): en salas estrechas, una columna */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: var(--hair);
+  background: var(--sheet);
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+
+  & + & {
+    border-left: var(--hair);
+  }
+}
+
+.value {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.difficulty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: 15px;
+}
+
+.pips {
+  display: flex;
+  gap: 3px;
+  padding-top: 3px;
+}
+
+.pip {
+  width: 10px;
+  height: 10px;
+  border: var(--hair);
+
+  &[data-on] {
+    background: var(--zone);
+  }
+}
+
+[data-closed] .pip[data-on] {
+  background: var(--graphite);
+}
+
+@container (max-width: 300px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fact + .fact {
+    border-left: 0;
+    border-top: var(--hair);
+  }
+}

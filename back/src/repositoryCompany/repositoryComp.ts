@@ -16,24 +16,23 @@ import {
   or,
   sql,
   inArray,
+  isNull,
+  isNotNull,
 } from "drizzle-orm";
 import { type MapModel } from "../../src/models/mapModel.ts";
 import { type ReservationModel } from "../../src/models/reservtionModel.ts";
 import { db } from "../index.ts";
 import { user } from "../db/auth-schema.ts";
-import { PARTIDA, RESERVAS } from "../models/status.ts";
+import { PARTIDA, PARTIDA_SIN_SALIR, RESERVAS } from "../models/status.ts";
 
 //Listar los mapas -> Que son las salas
 export async function listarLosMapas() {
-  const result = await db.select().from(mapTable);
+  const result = await db.select().from(mapTable).orderBy(mapTable.name);
   return result;
 }
 
-//Listar el hisotrial de las partidas totales
-// TODO falta filtros
-//
-//  historialDePartidas: filtros opcionales status (finished = completadas + abandonadas), mapId, from, to.
-//  Montar el where con and(...) y poner cada condición solo si viene el filtro.
+//Listar el historial de partidas con filtros opcionales
+//status (finished = todas las terminadas · unfinished = abandonadas, sin tiempo o cortadas), mapId, from, to
 
 export interface HistorialFilters {
   status?: string;
@@ -47,13 +46,16 @@ export async function historialDePartidas(filters: HistorialFilters = {}) {
 
   const statusCondition = status
     ? status === "finished"
-      ? inArray(gameTable.status, [PARTIDA.completed, PARTIDA.abandoned])
-      : eq(gameTable.status, status)
+      ? inArray(gameTable.status, [PARTIDA.completed, ...PARTIDA_SIN_SALIR])
+      : status === "unfinished"
+        ? inArray(gameTable.status, PARTIDA_SIN_SALIR)
+        : eq(gameTable.status, status)
     : undefined;
 
   return await db
     .select({
       id_game: gameTable.id_game,
+      id_reservations: gameTable.id_reservations,
       id_map: mapTable.id_map,
       progress: gameTable.progress,
       id_user: user.id,
@@ -64,6 +66,7 @@ export async function historialDePartidas(filters: HistorialFilters = {}) {
       nameMap: mapTable.name,
       maxScore: mapTable.max_score,
       dificulty: mapTable.difficulty,
+      timeLimit: mapTable.time_limit,
       status: gameTable.status,
       score: gameTable.score,
       startedAt: gameTable.started_at,
@@ -98,16 +101,19 @@ export async function getAvgScoreGLOBAL() {
   return result;
 }
 
-//DUDA AQUI TODO ---COMPLETADA ?
+//Detalle de una partida
 export async function partidaPorID(id: string) {
   const result = await db
     .select({
       id_game: gameTable.id_game,
+      id_reservations: gameTable.id_reservations,
       id_map: mapTable.id_map,
       score: gameTable.score,
       status: gameTable.status,
       startedAt: gameTable.started_at,
       endedAt: gameTable.ended_at,
+      pausedAt: gameTable.paused_at,
+      pausedSeconds: gameTable.paused_seconds,
       progess: gameTable.progress,
       id_user: user.id,
       nameUser: user.name,
@@ -140,7 +146,7 @@ export async function tasaDeExitoGLOBAL(): Promise<number> {
           Number,
         ),
       abandonadas:
-        sql<number>`count(*) filter (where ${gameTable.status} = 'abandoned')`.mapWith(
+        sql<number>`count(*) filter (where ${inArray(gameTable.status, PARTIDA_SIN_SALIR)})`.mapWith(
           Number,
         ),
     })
@@ -166,12 +172,18 @@ export async function partidasEnCurso() {
       id_game: gameTable.id_game,
       id_reserv: reservations.id_reservations,
       id_map: mapTable.id_map,
+      status: gameTable.status,
       score: gameTable.score,
       progress: gameTable.progress,
       startAt: gameTable.started_at,
+      pausedAt: gameTable.paused_at,
+      pausedSeconds: gameTable.paused_seconds,
       timeLimit: mapTable.time_limit,
       name: mapTable.name,
+      dificulty: mapTable.difficulty,
+      id_user: user.id,
       user_name: user.name,
+      email: user.email,
       team: reservations.team,
       maxScore: mapTable.max_score,
     })
@@ -186,9 +198,8 @@ export async function partidasEnCurso() {
   return result;
 }
 
-//Comprobar si una sala se puede borrar: no puede tener partidas ni reservas (claves foráneas)
-//Devuelve true si se puede borrar
-export async function checkDeSalaHistorial(id: string) {
+//Cuántas partidas y reservas tiene una sala
+export async function usoDeSala(id: string) {
   const [partidas] = await db
     .select({ total: count() })
     .from(gameTable)
@@ -197,8 +208,22 @@ export async function checkDeSalaHistorial(id: string) {
     .select({ total: count() })
     .from(reservations)
     .where(eq(reservations.id_map, id));
+  return { games: partidas?.total ?? 0, reservations: reservas?.total ?? 0 };
+}
 
-  return (partidas?.total ?? 0) === 0 && (reservas?.total ?? 0) === 0;
+//Comprobar si una sala se puede borrar: no puede tener partidas ni reservas (claves foráneas)
+//Devuelve true si se puede borrar
+export async function checkDeSalaHistorial(id: string) {
+  const uso = await usoDeSala(id);
+  return uso.games === 0 && uso.reservations === 0;
+}
+
+//Listar los usuarios
+export async function listarUsuarios() {
+  return await db
+    .select({ id: user.id, name: user.name, email: user.email, role: user.role })
+    .from(user)
+    .orderBy(user.name);
 }
 
 export async function totalPartidas() {
@@ -226,10 +251,7 @@ export async function estadisticasPorSala() {
     })
     .from(gameTable)
     .where(
-      or(
-        eq(gameTable.status, PARTIDA.completed),
-        eq(gameTable.status, PARTIDA.abandoned),
-      ),
+      inArray(gameTable.status, [PARTIDA.completed, ...PARTIDA_SIN_SALIR]),
     )
     .groupBy(gameTable.id_map);
 }
@@ -299,27 +321,6 @@ export async function reservaPorId(id: string) {
   return result ?? null;
 }
 
-//Comprobar si un hueco está ocupado: otra reserva no cancelada en la misma sala y hora
-//(sin contar la reserva que se está editando). Devuelve true si está ocupado
-export async function huecoOcupado(
-  idMap: string,
-  reserveAt: Date,
-  idReservaEditada: string,
-) {
-  const [result] = await db
-    .select({ total: count() })
-    .from(reservations)
-    .where(
-      and(
-        eq(reservations.id_map, idMap),
-        eq(reservations.reserve_at, reserveAt),
-        ne(reservations.status, RESERVAS.cancelled),
-        ne(reservations.id_reservations, idReservaEditada),
-      ),
-    );
-  return (result?.total ?? 0) > 0;
-}
-
 //------------------------------------------------------------ METODOS DE DESTRUCCION ----------------------------------------------------------\\
 
 //Lo editable de un puzzle
@@ -377,6 +378,47 @@ export async function editarPuzzle(
     )
     .returning();
   return result;
+}
+
+//Pausar una partida en curso: el reloj se para (paused_at = ahora).
+//Devuelve [] si no está en curso o ya estaba en pausa
+export async function pausarPartida(id: string, now: Date) {
+  return await db
+    .update(gameTable)
+    .set({ paused_at: now })
+    .where(
+      and(
+        eq(gameTable.id_game, id),
+        eq(gameTable.status, PARTIDA.in_progress),
+        isNull(gameTable.paused_at),
+      ),
+    )
+    .returning();
+}
+
+//Reanudar: la pausa se suma a paused_seconds (alarga el tiempo límite) y el reloj vuelve a correr.
+//Devuelve [] si no está en curso o no estaba en pausa
+export async function reanudarPartida(id: string, now: Date) {
+  return await db.transaction(async (tx) => {
+    const [partida] = await tx
+      .select({ paused_at: gameTable.paused_at, paused_seconds: gameTable.paused_seconds })
+      .from(gameTable)
+      .where(
+        and(
+          eq(gameTable.id_game, id),
+          eq(gameTable.status, PARTIDA.in_progress),
+          isNotNull(gameTable.paused_at),
+        ),
+      )
+      .for("update");
+    if (!partida?.paused_at) return [];
+    const pausa = Math.max(0, Math.round((now.getTime() - partida.paused_at.getTime()) / 1000));
+    return await tx
+      .update(gameTable)
+      .set({ paused_at: null, paused_seconds: partida.paused_seconds + pausa })
+      .where(eq(gameTable.id_game, id))
+      .returning();
+  });
 }
 
 //re organizar o modificar una reservacion (solo los campos que llegan)

@@ -28,5 +28,10 @@ export const auth = betterAuth({
     },
   },
 
-  trustedOrigins: ["http://localhost:5173"], // URL del front
+  //Orígenes que pueden iniciar sesión, separados por comas en TRUSTED_ORIGINS (.env).
+  //Sin la variable: el panel de empresa (front/, 5173) y la app del jugador (escape-room/, 5174)
+  trustedOrigins: (process.env.TRUSTED_ORIGINS || "http://localhost:5173,http://localhost:5174")
+    .split(",")
+    .map((o) => o.trim())
+    .filter(Boolean),
 });

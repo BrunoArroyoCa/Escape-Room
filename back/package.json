@@ -4,7 +4,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "dev": "bun --watch index.ts",
+    "seed": "bun src/db/seed.ts"
   },
   "devDependencies": {
     "@types/bun": "latest",

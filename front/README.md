@@ -31,11 +31,18 @@ src/
 │   ├── plan/            FloorPlan, PuzzleCells (la planta del local)
 │   ├── dashboard/       TitleBlock, FiguresBand, AgendaMatrix, HistorySection
 │   └── sheets/          editores de sala/puzzles y reserva, detalle de partida
-├── services/adminService.ts   una función por endpoint del back
-├── modelsExample/       datos de ejemplo (sin backend)
+├── services/            adminService (un endpoint por función), authService (login), http
+├── screens/Login/       entrada al panel con una cuenta admin
 ├── hooks/  types/  utils/  styles/  assets/fonts/
 ```
 
 ## Conectar con el back
 
-La UI solo llama a `services/adminService.ts`. Hoy trabaja sobre una copia en memoria de `modelsExample` (los cambios se pierden al recargar). Cuando la API exista, sustituye el cuerpo de cada función por su `fetch` (el endpoint está encima de cada una) y elimina `modelsExample/`.
+La UI solo llama a `services/adminService.ts`, que hace `fetch` a `/admin/*` del back (`back/index.ts`); el login va por `services/authService.ts` a Better Auth (`/api/auth/*`). En desarrollo, Vite reenvía `/admin` y `/api` a `http://localhost:3000` (`vite.config.ts`), así no hace falta CORS y la cookie de sesión funciona.
+
+Para arrancarlo todo:
+
+1. `docker compose up -d` (raíz): Postgres.
+2. `cd back && bun run seed` (solo la primera vez, sobre la base vacía): salas, jugadores, reservas, partidas y la cuenta `admin@escaperoom.com` / `admin12345`.
+3. `cd back && bun run dev`: API en el puerto 3000.
+4. `cd front && npm run dev`: panel en http://localhost:5173 (Better Auth solo acepta ese origen; está en `back/src/lib/auth.ts`).

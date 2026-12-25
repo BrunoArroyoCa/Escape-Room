@@ -33,6 +33,24 @@ const statusLabel: Record<ReservationStatus, string> = {
   completed: 'Jugada',
 };
 
+/**
+ * Fila de la agenda de una reserva: la sesión en la que cae. Las de "Jugar ahora" empiezan a
+ * cualquier hora (17:30, 23:10…): van a la última sesión que ya había empezado, o a la primera
+ * si son antes de abrir
+ */
+function sessionOf(reserveAt: string) {
+  const d = new Date(reserveAt);
+  const minutes = d.getHours() * 60 + d.getMinutes();
+  return [...SESSION_HOURS].reverse().find((h) => h * 60 <= minutes) ?? SESSION_HOURS[0];
+}
+
+/** "17:30 · " si la reserva no empieza a la hora en punto de su sesión */
+function offHour(reserveAt: string, hour: number) {
+  const d = new Date(reserveAt);
+  if (d.getHours() === hour && d.getMinutes() === 0) return '';
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} · `;
+}
+
 /** Agenda de un día como horario: filas por sesión, columnas por sala (GET /admin/reservations) */
 export const AgendaMatrix = forwardRef<HTMLElement, AgendaMatrixProps>(function AgendaMatrix(
   { maps, reservations, live, filters, onFilters, onOpen, loading },
@@ -126,10 +144,11 @@ export const AgendaMatrix = forwardRef<HTMLElement, AgendaMatrixProps>(function 
                     {String(hour).padStart(2, '0')}:00
                   </th>
                   {columns.map((m) => {
-                    const slot = reservations.filter(
-                      (r) => r.id_map === m.id_map && new Date(r.reserve_at).getHours() === hour,
-                    );
-                    const active = slot.find((r) => r.status !== 'cancelled') ?? slot[0];
+                    const slot = reservations.filter((r) => r.id_map === m.id_map && sessionOf(r.reserve_at) === hour);
+                    const active =
+                      slot.find((r) => liveIds.has(r.id_reservations)) ??
+                      slot.find((r) => r.status !== 'cancelled') ??
+                      slot[0];
                     const playing = active && liveIds.has(active.id_reservations);
                     return (
                       <td key={m.id_map} style={{ ['--zone' as string]: zoneColor(m.id_map) }}>
@@ -143,6 +162,7 @@ export const AgendaMatrix = forwardRef<HTMLElement, AgendaMatrixProps>(function 
                           >
                             <span className={styles.team}>{active.team ?? active.user.name}</span>
                             <span className={styles.state}>
+                              {offHour(active.reserve_at, hour)}
                               {playing ? 'En juego' : statusLabel[active.status]}
                             </span>
                           </button>

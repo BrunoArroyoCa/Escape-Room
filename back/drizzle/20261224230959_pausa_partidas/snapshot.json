@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "e53e3195-c173-4c7b-8dfd-3982c17bd4a8",
+  "prevIds": [
+    "84a5ed32-e0e3-4e55-8564-70ba3f661c18"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "game_table",
+        "paused_at"
+      ],
+      "writes": [
+        "s|col|public.game_table.paused_at",
+        "n|col|public.game_table.paused_at",
+        "e|col|public.game_table.paused_at"
+      ],
+      "reads": [
+        "n|tbl|public.game_table",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "game_table",
+        "paused_seconds"
+      ],
+      "writes": [
+        "s|col|public.game_table.paused_seconds",
+        "n|col|public.game_table.paused_seconds",
+        "e|col|public.game_table.paused_seconds"
+      ],
+      "reads": [
+        "n|tbl|public.game_table",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_table",
+        "name": "paused_at",
+        "type": "timestamp",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "game_table",
+        "name": "paused_seconds",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

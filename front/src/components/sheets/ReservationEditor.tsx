@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { cancelReservation, isSlotTaken, SESSION_HOURS, updateReservation } from '../../services/adminService';
+import { useQuery } from '../../hooks/useQuery';
+import { cancelReservation, getReservations, SESSION_HOURS, updateReservation } from '../../services/adminService';
 import type { MapRoom, ReservationStatus, ReservationWithDetails } from '../../types/models';
-import { formatDateTime } from '../../utils/format';
+import { errorText, formatDateTime } from '../../utils/format';
 import { zoneColor } from '../../utils/zones';
 import { Button } from '../ui/Button';
-import { fromDateKey, startOfDay, toDateKey } from '../../utils/dates';
+import { addDays, fromDateKey, startOfDay, toDateKey } from '../../utils/dates';
 import { DateField, TextField } from '../ui/Fields';
 import { Segmented } from '../ui/Segmented';
 import { SelectField } from '../ui/SelectField';
@@ -36,7 +37,22 @@ export function ReservationEditor({ reservation, maps, locked, onDone }: Reserva
   const [confirmCancel, setConfirmCancel] = useState(false);
 
   const reserveAt = atHour(day, Number(hour));
-  const taken = isSlotTaken(mapId, reserveAt, reservation.id_reservations);
+  // Reservas de esa sala ese día, para avisar del hueco ocupado antes de guardar
+  const sameDay = useQuery(
+    () =>
+      day
+        ? getReservations({
+            from: fromDateKey(day).toISOString(),
+            to: addDays(fromDateKey(day), 1).toISOString(),
+            mapId,
+          })
+        : Promise.resolve([]),
+    [day, mapId],
+  );
+  const taken = (sameDay.data ?? []).some(
+    (r) =>
+      r.id_reservations !== reservation.id_reservations && r.status !== 'cancelled' && r.reserve_at === reserveAt,
+  );
   const todayKey = toDateKey(startOfDay(new Date()));
   const inPast = new Date(reserveAt) < new Date() && reserveAt !== reservation.reserve_at;
   const invalidDay = !day;
@@ -50,20 +66,29 @@ export function ReservationEditor({ reservation, maps, locked, onDone }: Reserva
   const editable = !locked && !cancelled && reservation.status !== 'completed';
 
   async function save() {
-    await updateReservation(reservation.id_reservations, {
-      id_map: mapId,
-      reserve_at: reserveAt,
-      status,
-      team: team.trim() || null,
-    });
-    toast.add({ title: 'Reserva actualizada', description: `${team || reservation.user.name} · ${formatDateTime(reserveAt)}` });
-    onDone();
+    try {
+      await updateReservation(reservation.id_reservations, {
+        id_map: mapId,
+        reserve_at: reserveAt,
+        status,
+        team: team.trim() || null,
+      });
+      toast.add({ title: 'Reserva actualizada', description: `${team || reservation.user.name} · ${formatDateTime(reserveAt)}` });
+      onDone();
+    } catch (e) {
+      toast.add({ title: 'No se ha guardado la reserva', description: errorText(e) });
+    }
   }
 
   async function cancel() {
-    await cancelReservation(reservation.id_reservations);
-    toast.add({ title: 'Reserva cancelada', description: `${reservation.team ?? reservation.user.name} · el hueco queda libre` });
-    onDone();
+    try {
+      await cancelReservation(reservation.id_reservations);
+      toast.add({ title: 'Reserva cancelada', description: `${reservation.team ?? reservation.user.name} · el hueco queda libre` });
+      onDone();
+    } catch (e) {
+      setConfirmCancel(false);
+      toast.add({ title: 'No se ha cancelado la reserva', description: errorText(e) });
+    }
   }
 
   return (

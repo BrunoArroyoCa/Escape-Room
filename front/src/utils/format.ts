@@ -44,3 +44,7 @@ export const initials = (name: string) =>
     .map((p) => p[0])
     .join('')
     .toUpperCase();
+
+/** Mensaje de un error para mostrarlo en un aviso */
+export const errorText = (e: unknown) =>
+  e instanceof Error && e.message ? e.message : 'No se ha podido conectar con el servidor.';

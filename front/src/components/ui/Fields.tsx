@@ -13,9 +13,21 @@ interface TextFieldProps {
   placeholder?: string;
   description?: ReactNode;
   required?: boolean;
+  type?: 'text' | 'email' | 'password';
+  autoComplete?: string;
 }
 
-export function TextField({ label, value, onChange, multiline, placeholder, description, required }: TextFieldProps) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  multiline,
+  placeholder,
+  description,
+  required,
+  type = 'text',
+  autoComplete,
+}: TextFieldProps) {
   // El error aparece tras salir del campo, no al abrir un formulario vacío
   const [touched, setTouched] = useState(false);
   const showError = required && touched && !value.trim();
@@ -31,7 +43,14 @@ export function TextField({ label, value, onChange, multiline, placeholder, desc
           onChange={(e) => onChange((e.target as unknown as HTMLTextAreaElement).value)}
         />
       ) : (
-        <Input className={styles.input} value={value} placeholder={placeholder} onValueChange={onChange} />
+        <Input
+          className={styles.input}
+          type={type}
+          autoComplete={autoComplete}
+          value={value}
+          placeholder={placeholder}
+          onValueChange={onChange}
+        />
       )}
       {description && <Field.Description className={styles.description}>{description}</Field.Description>}
       {showError && (

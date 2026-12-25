@@ -1,6 +1,7 @@
 import { useNow } from '../../hooks/useNow';
 import type { GameWithDetails, MapRoom, ReservationWithDetails, RoomStats } from '../../types/models';
 import { formatDuration, formatNumber, formatPercent, formatTime, puzzlesSolved } from '../../utils/format';
+import { gameClock } from '../../utils/gameClock';
 import { roomCode, zoneColor, zoneIndex } from '../../utils/zones';
 import { Icon } from '../ui/Icon';
 import { PuzzleCells } from './PuzzleCells';
@@ -70,8 +71,11 @@ interface RoomProps {
 }
 
 function Room({ map, game, stat, next, now, onEditRoom, onOpenGame }: RoomProps) {
-  const remaining = game ? map.time_limit * 60 - (now - new Date(game.started_at).getTime()) / 1000 : 0;
-  const urgent = game && remaining < 10 * 60;
+  const clock = game ? gameClock(game, now) : null;
+  const remaining = clock?.remaining ?? 0;
+  const paused = clock?.paused ?? false;
+  // En pausa no hay prisa: el reloj se queda quieto y no se marca en rojo
+  const urgent = game && !paused && remaining < 10 * 60;
   const solved = game ? puzzlesSolved(game.progress) : 0;
 
   return (
@@ -107,11 +111,17 @@ function Room({ map, game, stat, next, now, onEditRoom, onOpenGame }: RoomProps)
             <span>{game.user.name}</span>
           </span>
           <span className={styles.clockRow}>
-            <span className={styles.clock} data-urgent={urgent || undefined}>
+            <span className={styles.clock} data-urgent={urgent || undefined} data-paused={paused || undefined}>
               {remaining > 0 ? formatDuration(remaining) : '00:00'}
             </span>
             <span className={styles.clockNote}>
-              {urgent ? 'Últimos minutos' : `quedan de ${map.time_limit} min`}
+              {paused
+                ? 'En pausa'
+                : clock?.cutFirst && game.cut_at
+                  ? `Llega la reserva de las ${formatTime(game.cut_at)}`
+                  : urgent
+                    ? 'Últimos minutos'
+                    : `quedan de ${map.time_limit} min`}
             </span>
           </span>
           <PuzzleCells progress={game.progress} live />
@@ -144,7 +154,7 @@ function Room({ map, game, stat, next, now, onEditRoom, onOpenGame }: RoomProps)
         <p className={styles.legend}>Sin partidas todavía</p>
       )}
       {stat && stat.games > 0 && (
-        <dl className={styles.legend} aria-label="Medias de la sala (datos de ejemplo)">
+        <dl className={styles.legend} aria-label="Medias de la sala">
           <div>
             <dt>Media</dt>
             <dd>{formatNumber(stat.averageScore)} pts</dd>
@@ -157,7 +167,6 @@ function Room({ map, game, stat, next, now, onEditRoom, onOpenGame }: RoomProps)
             <dt>Tiempo medio</dt>
             <dd>{stat.averageTime} min</dd>
           </div>
-          <div className={styles.sample}>Ejemplo</div>
         </dl>
       )}
 

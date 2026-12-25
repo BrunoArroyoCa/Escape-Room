@@ -113,12 +113,12 @@ Leyenda de prioridad:
 
 ## 4. Opcional
 
-- [ ] **P2 · `GET /admin/users`:** listar usuarios (`id`, `name`, `email`, `role`). Pendiente por hacer despues. 
+- [x] **P2 · `GET /admin/users`:** listar usuarios (`id`, `name`, `email`, `role`). Pendiente por hacer despues. *(Hecho: endpoint en `back/index.ts` con `usersService.ts`.)*
 
 ## 5. Después de las queries
 
-- [ ] Capa service (`src/servicesCompany/`): componer la respuesta de cada endpoint con la forma de `front/src/types/models.ts`.
-- [ ] Endpoints Express en `/admin/*`, protegidos con Better Auth (`role = admin`).
-- [ ] Servidor en `src/index.ts`.
-- [ ] En el front, cambiar el cuerpo de cada función de `front/src/services/adminService.ts` por el `fetch` a su endpoint.
-- [ ] Zona horaria: el front ya manda `from`/`to` en ISO; usarlos en lugar de `setHours` en el servidor.
+- [x] Capa service (`src/servicesCompany/`): componer la respuesta de cada endpoint con la forma de `front/src/types/models.ts`.
+- [x] Endpoints Express en `/admin/*`, protegidos con Better Auth (`role = admin`).
+- [x] Servidor en `src/index.ts`. *(Hecho: el servidor quedó en `back/index.ts`, en la raíz.)*
+- [x] En el front, cambiar el cuerpo de cada función de `front/src/services/adminService.ts` por el `fetch` a su endpoint. *(Hecho: usa `request` de `front/src/services/http.ts`.)*
+- [x] Zona horaria: el front ya manda `from`/`to` en ISO; usarlos en lugar de `setHours` en el servidor.

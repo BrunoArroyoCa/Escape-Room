@@ -81,8 +81,28 @@
 }
 
 
-.data dd {
+.session dd {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  white-space: nowrap;
+}
+
+.user {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.signOut {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  font-size: 14px;
   color: var(--markup);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 @media (max-width: 760px) {

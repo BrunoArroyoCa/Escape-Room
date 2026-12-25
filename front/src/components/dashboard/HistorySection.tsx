@@ -10,7 +10,8 @@ import { SelectField } from '../ui/SelectField';
 import styles from './HistorySection.module.css';
 
 export type Period = 'today' | '7d' | '30d' | 'all' | 'range';
-export type Result = 'finished' | 'completed' | 'abandoned';
+/** finished: todas las terminadas · unfinished: las terminadas sin salir (abandonadas, sin tiempo o cortadas) */
+export type Result = 'finished' | 'completed' | 'unfinished';
 
 export interface HistoryFilters {
   mapId: string;
@@ -37,6 +38,8 @@ const PAGE = 25;
 const resultLabel: Record<GameStatus, string> = {
   completed: 'Completada',
   abandoned: 'Abandonada',
+  timeout: 'Sin tiempo',
+  interrupted: 'Cortada por reserva',
   in_progress: 'En juego',
 };
 
@@ -122,7 +125,7 @@ export const HistorySection = forwardRef<HTMLElement, HistorySectionProps>(funct
           options={[
             { value: 'finished', label: 'Todas' },
             { value: 'completed', label: 'Completadas' },
-            { value: 'abandoned', label: 'Abandonadas' },
+            { value: 'unfinished', label: 'Sin salir' },
           ]}
         />
       </div>
@@ -185,9 +188,9 @@ export const HistorySection = forwardRef<HTMLElement, HistorySectionProps>(funct
                   </td>
                   <td className={styles.num}>
                     <strong>{formatNumber(g.score)}</strong>
-                    {/* Escala fija en toda la tabla: 1200 pts (el máximo de las salas) = longitud completa */}
+                    {/* Escala fija en toda la tabla: 100 pts (25 por pregunta, las 4 resueltas) = longitud completa */}
                     <span className={styles.ramp} aria-hidden>
-                      <i style={{ width: `${Math.min(100, (g.score / 1200) * 100)}%` }} />
+                      <i style={{ width: `${Math.min(100, g.score)}%` }} />
                     </span>
                   </td>
                   <td className={styles.open}>

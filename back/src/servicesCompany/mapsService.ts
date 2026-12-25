@@ -6,6 +6,7 @@ import {
   eliminarMapaPuzzles,
   listarLosMapas,
   salaConPuzzles,
+  usoDeSala,
 } from "../repositoryCompany/repositoryComp.ts";
 import type { MapModel } from "../models/mapModel.ts";
 import { ConflictError } from "./errors.ts";
@@ -19,9 +20,11 @@ export async function listarSalas() {
   return await listarLosMapas();
 }
 
-//GET /admin/maps/:id
+//GET /admin/maps/:id: la sala, sus 4 puzzles y cuántas partidas y reservas tiene
 export async function obtenerSala(id: string) {
-  return await salaConPuzzles(id);
+  const sala = await salaConPuzzles(id);
+  if (!sala) return null;
+  return { ...sala, usage: await usoDeSala(id) };
 }
 
 //POST /admin/maps

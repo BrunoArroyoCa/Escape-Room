@@ -176,6 +176,16 @@
       0 0 0 4px color-mix(in oklab, var(--markup) 0%, var(--sheet)),
       0 0 0 6px var(--markup);
   }
+
+  /* En pausa: reloj quieto en grafito sobre la trama de la zona */
+  &[data-paused] {
+    color: var(--graphite);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--zone) 38%, transparent) 0 1px,
+      transparent 1px 6px
+    );
+  }
 }
 
 .clockNote {
@@ -184,6 +194,11 @@
 
   [data-urgent] + & {
     color: var(--markup);
+    font-weight: 600;
+  }
+
+  [data-paused] + & {
+    color: var(--ink);
     font-weight: 600;
   }
 }
@@ -252,18 +267,6 @@
   }
 }
 
-.sample {
-  /* Sobre la raya de la leyenda, a la derecha, igual en todas las salas */
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 4px);
-  font-family: var(--font-label);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--markup);
-}
 
 /* Salas estrechas (4 o más en la planta): botón solo con icono y pie apilado */
 @container (max-width: 300px) {

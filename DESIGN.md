@@ -147,7 +147,6 @@ The colour values live in one place: `front/src/config/theme.ts`. `ThemeProvider
 - Square corners on every element, without exception.
 - Three ink values (ink, graphite, rule) plus one markup red; zoning colour is the only other hue.
 - Condensed, tabular numerals for every figure, clock and score.
-- Example data is flagged in red ("Ejemplo", "De ejemplo") until the API is connected.
 
 ## Colors
 
@@ -157,7 +156,7 @@ A monochrome drafting palette (film, ink, graphite, rule) with one red for marku
 - **Iron Ink** (`iron-ink`): the drawing itself. Body text, every 1px rule (`--hair`), the 6px outer walls of the plan, solid buttons, pressed segments, open select triggers, highlighted options, text selection and toasts.
 
 ### Secondary
-- **Markup Red** (`markup-red`): the reviewer's red pen. Alerts, cancellation and destructive actions, the urgent clock ring under 10 minutes, the "now" line in the agenda, abandoned results, "Ejemplo" flags, changed-field markers, invalid inputs, and the keyboard focus ring.
+- **Markup Red** (`markup-red`): the reviewer's red pen. Alerts, cancellation and destructive actions, the urgent clock ring under 10 minutes, the "now" line in the agenda, abandoned results, the "Salir" links, changed-field markers, invalid inputs, and the keyboard focus ring.
 
 ### Tertiary (room zoning)
 - **Zone Teal** (`zone-teal`), **Zone Ochre** (`zone-ochre`), **Zone Violet** (`zone-violet`): one per room, in room order (`zones` in `theme.ts`). Each room's colour is passed down as a local `--zone` variable and used as: a 6% tint of its enclosure, the solid fill of its room tag and solved puzzle cells, the solid fill of a live session in the agenda, a hatched fill for the current puzzle and pending sessions, the 9 to 10px swatch beside its name anywhere it is referenced, and its score ramp in the history table. Text on a solid zone fill is always `sheet`.
@@ -169,7 +168,7 @@ A monochrome drafting palette (film, ink, graphite, rule) with one red for marku
 - **Rule** (`rule`): soft separators (`--hair-soft`) inside tables and legends, and the diagonal hatch of a closed room.
 
 ### Named Rules
-**The Red Pen Rule.** Markup red appears only where something needs attention or would be undone: alert, urgency, cancellation, abandonment, invalid input, focus, example-data flags. It is never decoration, never a brand accent, never a hover colour for neutral actions.
+**The Red Pen Rule.** Markup red appears only where something needs attention or would be undone: alert, urgency, cancellation, abandonment, invalid input, focus, sign-out. It is never decoration, never a brand accent, never a hover colour for neutral actions.
 
 **The Zones Belong to Rooms Rule.** A zoning colour may only appear in connection with its own room. No zone colour is used for generic UI state, charts unrelated to a room, or emphasis. When `theme.ts` zones change, keep text on them at 4.5:1 or better with `sheet` and keep the three clearly distinct.
 
@@ -192,7 +191,7 @@ Both are self-hosted woff2 in `front/src/assets/fonts`, declared in `front/src/s
 - **Title** (Condensed 700, 22px, 1.1): room names on the plan; side-sheet titles step up to 28px; the brand mark in the title block is 24px.
 - **Section title** (Condensed 700, 18px, uppercase, 0.02em): headed panels such as "Agenda de hoy" and "Historial de partidas". Fieldset legends in the editors use the same style at 16px with a ruled underline.
 - **Body** (Barlow 400, 15px, 1.45): the root size. Team names step to 17px/600 on the plan; table cells and notes use 14px; captions and secondary lines 13px.
-- **Label** (Condensed 600, 13px, uppercase, 0.06em, graphite): the global `.label` class for field and figure labels. Column headers use 13px/0.05em; the "Ejemplo" flag is 11px in markup red.
+- **Label** (Condensed 600, 13px, uppercase, 0.06em, graphite): the global `.label` class for field and figure labels. Column headers use 13px/0.05em.
 - **Button** (Condensed 600, 14px, uppercase, 0.05em): every button and the inline "Editar sala" control (13px).
 
 ### Named Rules
@@ -255,7 +254,7 @@ There are no cards. Containers are ruled panels: `sheet` background, 1px ink bor
 - **Segmented:** a single ruled group whose items share 1px dividers; pressed item inverted to ink, hover a 7% ink wash.
 
 ### Navigation
-There is no navigation chrome. The title block replaces the sidebar and topbar: brand cell, drawing title with the zone key, then ruled cells for sheet, date, live clock and data status (the data cell value in red while data is example). Clicking a figure filters the history; clicking a room, session or game opens the side sheet.
+There is no navigation chrome. The title block replaces the sidebar and topbar: brand cell, drawing title with the zone key, then ruled cells for sheet, date, live clock and session (the signed-in name and a red "Salir" link). Without a session, a single title-block card asks for email and password. Clicking a figure filters the history; clicking a room, session or game opens the side sheet.
 
 ### Floor Plan (signature component)
 Three enclosures inside a 6px ink wall on `sheet`. Each room: boxed room tag in its zone, condensed name, "Editar sala" control, team and leader, the countdown in display type, four puzzle cells, a score line and a legend of averages above a soft rule. Under 10 minutes the clock turns red with a red ring drawn as a box-shadow (4px sheet gap, 2px markup red) so it never moves the room's grid, plus a "Últimos minutos" note. Room names reserve two lines so every enclosure shares one baseline grid; a trailing number is joined with a non-breaking space ("Laboratorio 47"). Rooms are container-query aware: at 300px wide or less the edit control collapses to an icon button and the score line stacks. A room with no finished games shows "Sin partidas todavía" instead of zeroed averages. Under the plan, a ruled foot gives the room count and the "+ Nueva sala" control. A free room shows its idle state in graphite condensed type and the next booking; a closed room is hatched.
@@ -280,7 +279,6 @@ One easing, `--ease-out` (cubic-bezier(0.16, 1, 0.3, 1)), for movement; plain `e
 - **Do** keep every corner square (0px).
 - **Do** set numbers in Barlow Condensed with tabular figures, at the fixed sizes of the type ramp.
 - **Do** pass a room's colour as `--zone` and use it only for that room: 6% tint, solid fill, hatch, swatch.
-- **Do** flag example data with the red "Ejemplo" marker until the API is connected.
 - **Do** open detail and editing in the side sheet over the plan instead of navigating away.
 - **Do** gate hover styles behind `@media (hover: hover)`.
 

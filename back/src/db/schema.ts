@@ -8,6 +8,7 @@ import {
   boolean,
   timestamp,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 
 import { user } from "../db/auth-schema.ts";
 
@@ -42,6 +43,9 @@ export const puzzlesTable = pgTable('puzzles_table', {
   message: varchar('message', { length: 255 }).notNull(),
   solution: varchar('solution', { length: 255 }).notNull(),
   hint: varchar('hint', { length: 255 }),
+  //Dígito del código de salida que da la pregunta al resolverla, y de dónde sale
+  digit: integer('digit'),
+  digit_label: varchar('digit_label', { length: 255 }),
 });
 
 export const reservations = pgTable('reservations', {
@@ -73,4 +77,10 @@ export const gameTable = pgTable('game_table', {
   started_at: timestamp('started_at').notNull().defaultNow(),
   ended_at: timestamp('ended_at'),
   status: varchar('status', { length: 255 }).notNull(),
+  //Pausa desde el panel: cuándo empezó la pausa actual (null = no está en pausa)
+  paused_at: timestamp('paused_at'),
+  //Segundos de pausa ya acumulados (las pausas anteriores alargan el tiempo límite)
+  paused_seconds: integer('paused_seconds').notNull().default(0),
+  //Preguntas resueltas (index1_4 de puzzles_table)
+  solved: integer('solved').array().notNull().default(sql`'{}'::integer[]`),
 });

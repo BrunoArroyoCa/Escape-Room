@@ -53,7 +53,6 @@ export function FiguresBand({ data, onShow }: FiguresBandProps) {
             <button key={f.label} type="button" className={styles.figure} onClick={() => onShow(f.target)}>
               <span className={styles.labelRow}>
                 <span className="label">{f.label}</span>
-                <span className={styles.sample}>Ejemplo</span>
               </span>
               <span className={styles.value}>{f.value}</span>
               <span className={styles.note}>{f.note}</span>

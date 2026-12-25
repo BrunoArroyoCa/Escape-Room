@@ -1,9 +1,10 @@
 /**
  * Tipos del dominio. Reflejan las tablas de back/src/db/schema.ts
- * tal como llegarán serializadas en JSON (fechas como string ISO).
+ * tal como llegan serializadas en JSON (fechas como string ISO).
  */
 
-export type GameStatus = 'in_progress' | 'completed' | 'abandoned';
+/** abandoned: el equipo la dejó · timeout: se acabó el tiempo · interrupted: la cortó la reserva de otro equipo */
+export type GameStatus = 'in_progress' | 'completed' | 'abandoned' | 'timeout' | 'interrupted';
 export type ReservationStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed';
 export type UserRole = 'player' | 'admin';
 
@@ -61,6 +62,12 @@ export interface Game {
   started_at: string;
   ended_at: string | null;
   status: GameStatus;
+  /** Pausa puesta desde el panel (null = el reloj corre). Solo en /live y en el detalle */
+  paused_at?: string | null;
+  /** Segundos de pausas anteriores: alargan el tiempo límite */
+  paused_seconds?: number;
+  /** Siguiente reserva de otro equipo en la sala: a esa hora la partida se corta */
+  cut_at?: string | null;
 }
 
 /* ───────────── Vistas compuestas que devolverá la API ───────────── */
@@ -103,9 +110,11 @@ export interface DashboardSummary {
   todayReservations: ReservationWithDetails[];
 }
 
-/** GET /admin/maps/{id}: sala con sus 4 puzzles */
+/** GET /admin/maps/{id}: sala con sus 4 puzzles y cuántas partidas y reservas tiene */
 export interface MapWithPuzzles extends MapRoom {
   puzzles: Puzzle[];
+  /** Si tiene alguna, no se puede eliminar (solo cerrar) */
+  usage?: { games: number; reservations: number };
 }
 
 /** Lo editable de una sala (PUT /admin/maps/{id}) */
@@ -133,7 +142,7 @@ export interface ReservationsQuery {
 }
 
 export interface GamesQuery {
-  status?: GameStatus | 'finished';
+  status?: GameStatus | 'finished' | 'unfinished';
   mapId?: string;
   /** ISO */
   from?: string;

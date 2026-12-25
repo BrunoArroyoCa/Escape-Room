@@ -1,0 +1,162 @@
+.screen {
+  min-height: 100dvh;
+}
+
+/* Sala 3D: cajetín arriba y la escena en todo lo demás */
+.screen3d {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+
+.sheet {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: var(--space-6) clamp(16px, 2.5vw, 32px) var(--space-7);
+}
+
+.status {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--graphite);
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border: var(--hair);
+  background: var(--sheet);
+}
+
+.empty,
+.live {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.plan {
+  align-self: stretch;
+  /* Deja sitio a la puerta, que asoma bajo el muro */
+  margin-bottom: var(--space-4);
+}
+
+.title {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  outline: none;
+}
+
+.lead {
+  margin-top: calc(-1 * var(--space-2));
+  font-size: 15px;
+  color: var(--graphite);
+}
+
+.room {
+  padding-bottom: var(--space-6);
+}
+
+/* Equipo, reloj y pie: los mismos tamaños que la sala en directo del panel */
+.team {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+
+  & strong {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  & span {
+    font-size: 14px;
+    color: var(--graphite);
+  }
+}
+
+.clockRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.clock {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: clamp(64px, 14vw, 112px);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+
+  /* Marca en rojo cuando quedan menos de 10 minutos; el aro no mueve la rejilla */
+  &[data-urgent] {
+    color: var(--markup);
+    box-shadow:
+      0 0 0 4px var(--sheet),
+      0 0 0 6px var(--markup);
+  }
+
+  /* En pausa: reloj quieto en grafito sobre la trama de la zona, como en el panel */
+  &[data-paused] {
+    color: var(--graphite);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in oklab, var(--zone) 38%, transparent) 0 1px,
+      transparent 1px 6px
+    );
+  }
+}
+
+.clockNote {
+  font-size: 14px;
+  color: var(--graphite);
+
+  [data-urgent] + & {
+    color: var(--markup);
+    font-weight: 600;
+  }
+
+  [data-paused] + & {
+    color: var(--ink);
+    font-weight: 600;
+  }
+}
+
+.foot {
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+/* Acción destructiva: tras una raya roja discontinua */
+.danger {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  align-self: stretch;
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--markup);
+  font-size: 15px;
+}
+
+.dangerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.error {
+  font-size: 14px;
+  color: var(--markup);
+}
+
+.endAction {
+  align-self: flex-start;
+}

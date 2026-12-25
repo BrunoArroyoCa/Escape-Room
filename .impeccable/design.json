@@ -197,7 +197,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase graphite field, figure and column labels; 11px red Ejemplo flag."
+        "purpose": "Uppercase graphite field, figure and column labels."
       },
       "button": {
         "displayName": "Button",
@@ -334,7 +334,7 @@
       "kind": "nav",
       "refersTo": "title-block",
       "description": "Drawing title block that replaces sidebar and topbar.",
-      "html": "<header class=\"ds-tb\"><div class=\"ds-tb-brand\"><b>Escape Room</b><span>Panel de empresa</span></div><div class=\"ds-tb-draw\">Planta del local · 3 salas</div><dl class=\"ds-tb-cell\"><dt>Hora</dt><dd>18:43:34</dd></dl><dl class=\"ds-tb-cell ds-tb-data\"><dt>Datos</dt><dd>De ejemplo</dd></dl></header>",
+      "html": "<header class=\"ds-tb\"><div class=\"ds-tb-brand\"><b>Escape Room</b><span>Panel de empresa</span></div><div class=\"ds-tb-draw\">Planta del local · 3 salas</div><dl class=\"ds-tb-cell\"><dt>Hora</dt><dd>18:43:34</dd></dl><dl class=\"ds-tb-cell ds-tb-data\"><dt>Sesión</dt><dd>Administración</dd></dl></header>",
       "css": ".ds-tb{display:flex;border:1px solid var(--ink, #1b1f24);background:var(--sheet, #fbfbf9);color:var(--ink, #1b1f24);font-family:'Barlow',system-ui,sans-serif;font-variant-numeric:tabular-nums}.ds-tb-brand{display:flex;flex-direction:column;padding:8px 24px;border-right:1px solid var(--ink, #1b1f24)}.ds-tb-brand b{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:24px;line-height:1}.ds-tb-brand span{font-size:13px;color:var(--graphite, #62676e)}.ds-tb-draw{flex:1;padding:8px 16px;align-self:center;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:15px;letter-spacing:.04em;text-transform:uppercase}.ds-tb-cell{margin:0;padding:8px 16px;border-left:1px solid var(--ink, #1b1f24)}.ds-tb-cell dt{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--graphite, #62676e)}.ds-tb-cell dd{margin:0;font-weight:600;font-size:15px}.ds-tb-data dd{color:var(--markup, #c8322a)}"
     },
     {
@@ -362,8 +362,7 @@
       "One-pixel ink rules as the primary structure; solid ink (poché) only on the plan's outer walls.",
       "Square corners on every element, without exception.",
       "Three ink values (ink, graphite, rule) plus one markup red; zoning colour is the only other hue.",
-      "Condensed, tabular numerals for every figure, clock and score.",
-      "Example data is flagged in red (\"Ejemplo\", \"De ejemplo\") until the API is connected."
+      "Condensed, tabular numerals for every figure, clock and score."
     ],
     "rules": [
       {
@@ -408,7 +407,6 @@
       "Do keep every corner square (0px).",
       "Do set numbers in Barlow Condensed with tabular figures, at the fixed sizes of the type ramp.",
       "Do pass a room's colour as `--zone` and use it only for that room: 6% tint, solid fill, hatch, swatch.",
-      "Do flag example data with the red \"Ejemplo\" marker until the API is connected.",
       "Do open detail and editing in the side sheet over the plan instead of navigating away.",
       "Do gate hover styles behind `@media (hover: hover)`."
     ],

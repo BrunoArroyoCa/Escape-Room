@@ -1,0 +1,155 @@
+.screen {
+  min-height: 100dvh;
+}
+
+/* Una sola hoja centrada, como el panel de empresa */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 96rem;
+  margin: 0 auto;
+  padding: var(--space-7) clamp(16px, 2.5vw, 32px) var(--space-7);
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: var(--space-7);
+
+  @media (max-width: 1000px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.title {
+  max-width: 12ch;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: clamp(44px, 4.4vw, 64px);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  outline: none;
+}
+
+.lead {
+  max-width: 36ch;
+  font-size: 17px;
+  color: var(--graphite);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.figure {
+  margin: 0;
+  /* Deja sitio a las puertas, que asoman bajo el muro */
+  padding-bottom: var(--space-4);
+
+  /* Es decorativo: en móvil cede el sitio a la entrada y a los pasos */
+  @media (max-width: 760px) {
+    display: none;
+  }
+}
+
+.sketchRoom {
+  gap: var(--space-3);
+  padding-bottom: var(--space-6);
+}
+
+.sketchHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+/* Los cuatro enigmas: la misma tira de celdas que el panel */
+.cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: var(--hair);
+  background: var(--sheet);
+}
+
+.cell {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 18px;
+
+  & + & {
+    border-left: var(--hair);
+  }
+
+  &[data-solved] {
+    background: var(--zone);
+    color: var(--sheet);
+  }
+}
+
+/* Cómo se juega: una banda reglada de tres celdas */
+.stepList {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: var(--hair);
+  background: var(--sheet);
+
+  @media (max-width: 760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4);
+
+  & + & {
+    border-left: var(--hair);
+
+    @media (max-width: 760px) {
+      border-left: 0;
+      border-top: var(--hair);
+    }
+  }
+}
+
+.stepNumber {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.stepTitle {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.stepNote {
+  font-size: 14px;
+  color: var(--graphite);
+}

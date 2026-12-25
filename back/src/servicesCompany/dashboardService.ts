@@ -14,11 +14,10 @@ import { listarAgenda } from "./reservationsService.ts";
 const SESIONES_POR_DIA = 6;
 
 //GET /admin/dashboard: resumen global, por sala y de hoy (DashboardSummary)
-export async function obtenerDashboard() {
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-  const manana = new Date(hoy);
-  manana.setDate(hoy.getDate() + 1);
+//from/to delimitan "hoy" en la hora del front; si no llegan, se usa la del servidor
+export async function obtenerDashboard(from?: Date, to?: Date) {
+  const hoy = from ?? new Date(new Date().setHours(0, 0, 0, 0));
+  const manana = to ?? new Date(new Date(hoy).setDate(hoy.getDate() + 1));
 
   const [total, [media], tasa, salasActivas, stats, mapas, reservasHoy, enCurso] =
     await Promise.all([

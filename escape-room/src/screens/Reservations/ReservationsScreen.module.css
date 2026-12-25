@@ -1,0 +1,153 @@
+.screen {
+  min-height: 100dvh;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-5) clamp(16px, 2.5vw, 32px) var(--space-7);
+}
+
+.back {
+  align-self: flex-start;
+  font-size: 14px;
+  color: var(--graphite);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.title {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  outline: none;
+}
+
+.lead {
+  font-size: 15px;
+  color: var(--graphite);
+}
+
+.notice,
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border: var(--hair);
+  background: var(--sheet);
+  font-size: 15px;
+}
+
+.status {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--graphite);
+}
+
+/* Las reservas como filas de un cuadro reglado: hora, sala y acciones */
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border: var(--hair);
+  background: var(--sheet);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  padding: var(--space-4);
+  border-left: 4px solid var(--zone, var(--rule));
+
+  & + & {
+    border-top: var(--hair-soft);
+  }
+
+  @media (max-width: 720px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.when {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hour {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.day {
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+.what {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.room {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: 17px;
+}
+
+.meta {
+  font-size: 14px;
+  color: var(--graphite);
+}
+
+.error {
+  font-size: 14px;
+  color: var(--markup);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+
+  @media (max-width: 720px) {
+    justify-content: flex-start;
+  }
+}
+
+.count {
+  margin-top: var(--space-2);
+  font-size: 14px;
+  color: var(--graphite);
+}

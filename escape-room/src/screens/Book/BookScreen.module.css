@@ -1,0 +1,252 @@
+.screen {
+  min-height: 100dvh;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--space-5) clamp(16px, 2.5vw, 32px) var(--space-7);
+}
+
+.back {
+  align-self: flex-start;
+  font-size: 14px;
+  color: var(--graphite);
+  text-decoration: none;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+}
+
+.status {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--graphite);
+}
+
+.problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4);
+  border: var(--hair);
+  background: var(--sheet);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  outline: none;
+
+  /* El número de sala crece con el título */
+  & > span:first-child {
+    min-width: 40px;
+    height: 34px;
+    font-size: 20px;
+  }
+}
+
+.team {
+  max-width: 26rem;
+}
+
+/* Dos paneles reglados, uno junto al otro; apilados en móvil */
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  border: var(--hair);
+  background: var(--sheet);
+}
+
+.panelHead {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--hair);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.panelBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+/* Estado de la sala ahora, con la voz del estado de las salas del panel */
+.state {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--graphite);
+
+  &[data-available] {
+    color: var(--ink);
+  }
+}
+
+.note {
+  font-size: 14px;
+  color: var(--graphite);
+
+  & strong {
+    color: var(--ink);
+  }
+
+  & a {
+    color: var(--ink);
+    text-underline-offset: 3px;
+  }
+}
+
+.timeRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--hair-soft);
+
+  & dd {
+    font-family: var(--font-label);
+    font-weight: 700;
+    font-size: 20px;
+  }
+}
+
+.error {
+  font-size: 14px;
+  color: var(--markup);
+}
+
+.done {
+  padding: var(--space-3);
+  border: var(--hair);
+  border-left: 4px solid var(--zone);
+  font-size: 14px;
+}
+
+.action {
+  align-self: stretch;
+}
+
+.slotsField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Las sesiones del día: casillas contiguas con divisiones compartidas */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: var(--hair);
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: var(--sheet);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+
+  /* Rejilla de 3 × 2: raya a la izquierda salvo en la primera columna, arriba en la segunda fila */
+  &:not(:nth-child(3n + 1)) {
+    border-left: var(--hair);
+  }
+
+  &:nth-child(n + 4) {
+    border-top: var(--hair);
+  }
+
+  @media (hover: hover) {
+    &:hover:not([data-pressed], [data-disabled]) {
+      background: color-mix(in oklab, var(--ink) 7%, var(--sheet));
+    }
+  }
+
+  &[data-pressed] {
+    background: var(--ink);
+    color: var(--ground);
+  }
+
+  /* Reservada: trama de la sala; pasada: grafito */
+  &[data-slot='taken'] {
+    background:
+      repeating-linear-gradient(-45deg, color-mix(in oklab, var(--zone) 22%, transparent) 0 1px, transparent 1px 6px),
+      var(--sheet);
+  }
+
+  &[data-disabled] {
+    color: var(--graphite);
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline-offset: -4px;
+  }
+}
+
+.slotHour {
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.slotState {
+  font-size: 13px;
+
+  [data-pressed] > & {
+    color: var(--ground);
+  }
+}

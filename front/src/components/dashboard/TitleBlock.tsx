@@ -1,10 +1,16 @@
 import { useNow } from '../../hooks/useNow';
-import type { MapRoom } from '../../types/models';
+import type { MapRoom, User } from '../../types/models';
 import { zoneColor, zoneIndex } from '../../utils/zones';
 import styles from './TitleBlock.module.css';
 
-/** Cabecera como cajetín de plano: nombre, hoja, fecha, hora en vivo y origen de los datos */
-export function TitleBlock({ maps }: { maps: MapRoom[] }) {
+interface TitleBlockProps {
+  maps: MapRoom[];
+  user: User;
+  onSignOut: () => void;
+}
+
+/** Cabecera como cajetín de plano: nombre, hoja, fecha, hora en vivo y sesión */
+export function TitleBlock({ maps, user, onSignOut }: TitleBlockProps) {
   const now = new Date(useNow(1000));
   const raw = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
   const date = raw.charAt(0).toUpperCase() + raw.slice(1);
@@ -44,9 +50,14 @@ export function TitleBlock({ maps }: { maps: MapRoom[] }) {
             <time dateTime={now.toISOString()}>{time}</time>
           </dd>
         </div>
-        <div className={styles.data}>
-          <dt className="label">Datos</dt>
-          <dd>De ejemplo</dd>
+        <div className={styles.session}>
+          <dt className="label">Sesión</dt>
+          <dd>
+            <span className={styles.user}>{user.name}</span>
+            <button type="button" className={styles.signOut} onClick={onSignOut}>
+              Salir
+            </button>
+          </dd>
         </div>
       </dl>
     </header>

@@ -1,12 +1,11 @@
 import {
   actualizarReservacion,
   eliminarReservacion,
-  huecoOcupado,
   listarReservas,
   reservaPorId,
   type ReservasFilters,
 } from "../repositoryCompany/repositoryComp.ts";
-import { RESERVAS } from "../models/status.ts";
+import { huecoOcupado, RESERVAS_ACTIVAS } from "../repositoryShared/huecos.ts";
 import { ConflictError } from "./errors.ts";
 
 //Agenda de reservas
@@ -40,7 +39,9 @@ export async function obtenerReserva(id: string) {
   return r ? aReserva(r) : null;
 }
 
-//PUT /admin/reservations/:id: comprueba que el nuevo hueco esté libre antes de guardar
+//PUT /admin/reservations/:id: si la reserva sigue activa, comprueba que el nuevo hueco esté
+//libre con la misma regla que la app del jugador (ninguna otra reserva activa de la sala a
+//menos de su tiempo límite, incluidas las partidas de "Jugar ahora")
 export async function editarReserva(id: string, cambios: CambiosReserva) {
   const actual = await reservaPorId(id);
   if (!actual) return null;
@@ -50,10 +51,10 @@ export async function editarReserva(id: string, cambios: CambiosReserva) {
   const status = cambios.status ?? actual.status;
 
   if (
-    status !== RESERVAS.cancelled &&
+    (RESERVAS_ACTIVAS as string[]).includes(status) &&
     (await huecoOcupado(idMap, reserveAt, id))
   ) {
-    throw new ConflictError("Esa sala ya tiene una reserva a esa hora.");
+    throw new ConflictError("Esa sala ya tiene una reserva o una partida a esa hora.");
   }
 
   const [reserva] = await actualizarReservacion(cambios, id);
